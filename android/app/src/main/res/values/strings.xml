@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">ことのはPSA</string>
+    <string name="title_activity_main">ことのはPSA</string>
+    <string name="package_name">jp.lucia.psa</string>
+    <string name="custom_url_scheme">lucia-psa</string>
+</resources>

@@ -107,6 +107,10 @@
       padding-left: 1rem;
     }
   </style>
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <!-- Capacitor(Android)環境でのみ有効なネイティブ用シム。通常ブラウザでは何もしない -->
+  <script src="native-shim.js"></script>
 </head>
 <body>
   <div class="container">
@@ -191,5 +195,37 @@
       window.open(`${url}?text=${text}`, '_blank');
     }
   </script>
+
+<script>
+/* 連携先から ?text= で送られた文章を受け取る（Web版用。Android版はnative-shim.jsが受ける） */
+(function () {
+  try {
+    var params = new URLSearchParams(window.location.search);
+    var text = params.get('text');
+    if (text === null) return;
+    if (text) {
+      var el = document.getElementById('memo');
+      if (el) {
+        el.value = text;
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+        
+      }
+    }
+    /* 再読み込みで古い文章に上書きされないよう、URLからパラメータを消す */
+    params.delete('text');
+    var query = params.toString();
+    history.replaceState(null, '', window.location.pathname +
+      (query ? '?' + query : '') + window.location.hash);
+  } catch (e) { /* パラメータが読めない環境では何もしない */ }
+})();
+
+/* PWA用 Service Worker（Android版では sw.js が無いため静かに失敗する） */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js').catch(function () { /* Web版以外では無効 */ });
+  });
+}
+
+</script>
 </body>
 </html>
